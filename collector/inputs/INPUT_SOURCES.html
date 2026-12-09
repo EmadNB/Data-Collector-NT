@@ -54,8 +54,8 @@ This page lists every file the pipeline expects, where it must be placed, and wh
 <div class="card">
   <strong>Labels used on this page</strong><br>
   <span class="tag used">used by code</span> read by the pipeline; the file name and location must match exactly.<br>
-  <span class="tag unused">not read</span> kept for reference or as source material for a compiled file; the pipeline runs without it.<br>
-  <span class="tag verify">verify</span> the download is a ZIP whose internal folder layout was not checked, or the source is inferred.
+  <span class="tag unused">not read</span> kept for reference; the pipeline runs without it.<br>
+  <span class="tag verify">verify</span> the download is a ZIP or the source is inferred.
   Unzip it, then rename or move the files into the path shown.
 </div>
 
@@ -64,9 +64,7 @@ This page lists every file the pipeline expects, where it must be placed, and wh
   <li>Download each archive or file listed in section 3.</li>
   <li>Unzip it and place the files at the <strong>local path</strong> given. File names are read literally by the code
       (see <code>collector/utils/config.py</code>, <code>collector/utils/helpers.py</code> and <code>collector/data/loader.py</code>).</li>
-  <li>Rebuild the three compiled workbooks (<code>Networks.xlsx</code>, <code>Storages.xlsx</code>, <code>Terminals.xlsx</code>) from the source datasets in section 4,
-      keeping the sheet names and column layout described there.</li>
-  <li>Run the app and read the console. A missing PLEXOS results file or per-node PEMMDB/hydro file is skipped with a message, so check the output for skipped zones; other missing files (prices, common data, compiled workbooks, demand profiles) stop the run.</li>
+  <li>Run the app and read the console. A missing PLEXOS results file or per-node PEMMDB/hydro file is skipped with a message, so check the output for skipped zones; other missing files (prices, common data, demand profiles) stop the run.</li>
 </ol>
 
 <h2>2. Expected folder structure</h2>
@@ -74,9 +72,9 @@ This page lists every file the pipeline expects, where it must be placed, and wh
 ├── CO2 emission factors in TYNDP2024 v2.xlsx
 ├── MMStandardOutputFile_NT2030_Plexos_CY2009_2.5_v40.xlsx
 ├── MMStandardOutputFile_NT2040_Plexos_CY2009_2.5_v40.xlsx
-├── Networks.xlsx                       (compiled, see section 4)
-├── Storages.xlsx                       (compiled, see section 4)
-├── Terminals.xlsx                      (compiled, see section 4)
+├── Networks.xlsx                       (included in the repository)
+├── Storages.xlsx                       (included in the repository)
+├── Terminals.xlsx                      (included in the repository)
 ├── Common data/
 │   └── Common Data.xlsx
 ├── Prices/
@@ -150,7 +148,7 @@ This page lists every file the pipeline expects, where it must be placed, and wh
 </tr>
 <tr>
   <td><code>Line data/</code></td>
-  <td>Electricity and hydrogen reference grids (<code>ReferenceGrid_Electricity.xlsx</code>, <code>ReferenceGrid_Hydrogen.xlsx</code>) and <code>Prosumer Wheeling Charge.xlsx</code>; source material for <code>Networks.xlsx</code></td>
+  <td>Electricity and hydrogen reference grids (<code>ReferenceGrid_Electricity.xlsx</code>, <code>ReferenceGrid_Hydrogen.xlsx</code>) and <code>Prosumer Wheeling Charge.xlsx</code></td>
   <td><a href="https://2024-data.entsos-tyndp-scenarios.eu/files/scenarios-inputs/Line-data.zip">Line-data.zip</a></td>
   <td><span class="tag unused">not read</span></td>
 </tr>
@@ -186,7 +184,7 @@ This page lists every file the pipeline expects, where it must be placed, and wh
 </tr>
 <tr>
   <td>(reference)</td>
-  <td>List of market nodes (basis of the <code>Nodes</code> sheet in the compiled workbooks)</td>
+  <td>List of market nodes</td>
   <td><a href="https://2024-data.entsos-tyndp-scenarios.eu/files/scenarios-inputs/Nodes.zip">Nodes.zip</a></td>
   <td><span class="tag unused">not read</span> <span class="tag verify">verify</span></td>
 </tr>
@@ -209,7 +207,7 @@ This page lists every file the pipeline expects, where it must be placed, and wh
 
 <h3>3.3 ENTSOG TYNDP 2024</h3>
 <p class="small">Download page: <a href="https://www.entsog.eu/tyndp#entsog-ten-year-network-development-plan-2024">https://www.entsog.eu/tyndp#entsog-ten-year-network-development-plan-2024</a>.
-These are source material for the compiled workbooks in section 4 and are not read directly.</p>
+These files are not read directly by the code.</p>
 <div class="tablewrap"><table>
 <thead><tr><th>File</th><th>Contents</th><th>Download</th></tr></thead>
 <tbody>
@@ -226,12 +224,11 @@ These are source material for the compiled workbooks in section 4 and are not re
     <td><a href="https://www.entsog.eu/sites/default/files/2026-03/TYNDP%202024%20Annex%20E%20-%20Analysis%20tables.xlsx">TYNDP 2024 Annex E (xlsx)</a></td></tr>
 </tbody>
 </table></div>
-<p class="small">The draft-cycle versions of Annex C1/C2 (December 2024) are also listed on the ENTSOG page under different URLs.
-Use the version that matches the capacities in your <code>Networks.xlsx</code>.</p>
+<p class="small">The draft-cycle versions of Annex C1/C2 (December 2024) are also listed on the ENTSOG page under different URLs.</p>
 
 <h3>3.4 ENTSOG Union-wide Security of Supply Simulation 2024</h3>
 <p class="small">Download page: <a href="https://www.entsog.eu/security-of-supply-simulation#union-wide-simulation-of-supply-and-infrastructure-disruption-scenarios-2024">https://www.entsog.eu/security-of-supply-simulation#…-2024</a>.
-These are source material for the compiled workbooks in section 4 and are not read directly.</p>
+These files are not read directly by the code.</p>
 <div class="tablewrap"><table>
 <thead><tr><th>File</th><th>Download</th></tr></thead>
 <tbody>
@@ -244,50 +241,7 @@ These are source material for the compiled workbooks in section 4 and are not re
 </tbody>
 </table></div>
 
-<h2>4. Compiled workbooks</h2>
-<p>These three workbooks are assembled by hand from the datasets above; none of them is a direct download.
-The code reads them by sheet name and column position, so a rebuilt file must keep the same layout.
-<span class="tag verify">verify</span> The source columns listed below are inferred from the workbook headers and should be confirmed.</p>
-
-<h3><code>Networks.xlsx</code> <span class="tag used">used by code</span></h3>
-<div class="tablewrap"><table>
-<thead><tr><th>Sheet</th><th>Layout</th><th>Source</th></tr></thead>
-<tbody>
-<tr><td><code>Lines_E</code></td><td><code>Lines | Start_Node | End_Node | Direction 1 | Direction 2</code> (MW)</td>
-    <td>TYNDP 2024 <code>ReferenceGrid_Electricity.xlsx</code> (Line-data.zip)</td></tr>
-<tr><td><code>Lines_G (2030/2040/2050)</code></td><td><code>Lines | Start_Node | End_Node</code>, then Direction 1/2 pairs for <code>Existing</code>, <code>Low</code>, <code>Advanced</code> (GWh/d)</td>
-    <td>ENTSOG TYNDP 2024 Annex C1 and SoS 2024 Annex V</td></tr>
-<tr><td><code>Lines_H (2030/2040/2050)</code></td><td><code>Lines | Start_Node | End_Node</code>, then Direction 1/2 pairs for <code>PCI/PMI</code>, <code>Advanced</code>, <code>Less-Advanced</code>, <code>ENTSO-E</code> (GWh/d)</td>
-    <td>ENTSOG TYNDP 2024 Annex C2; the <code>ENTSO-E</code> pair from TYNDP 2024 <code>ReferenceGrid_Hydrogen.xlsx</code></td></tr>
-<tr><td><code>Nodes</code></td><td>Market nodes with coordinates</td><td>TYNDP 2024 Nodes.zip</td></tr>
-</tbody>
-</table></div>
-
-<h3><code>Storages.xlsx</code> <span class="tag used">used by code</span></h3>
-<div class="tablewrap"><table>
-<thead><tr><th>Sheet</th><th>Layout</th><th>Source</th></tr></thead>
-<tbody>
-<tr><td><code>Storage_G (2030/2040/2050)</code></td><td><code>Zones | Code</code>, then Injection/Withdraw pairs for <code>Low</code>, <code>Advanced</code>, <code>High</code></td>
-    <td>ENTSOG TYNDP 2024 Annex C1 and SoS 2024 Annex III</td></tr>
-<tr><td><code>Storage_H (2030/2040/2050)</code></td><td><code>Zones | Code</code>, then Injection/Withdraw pairs for <code>PCI/PMI</code>, <code>Advanced</code>, <code>Less-Advanced</code></td>
-    <td>ENTSOG TYNDP 2024 Annex C2</td></tr>
-<tr><td><code>Nodes</code></td><td>Market nodes</td><td>TYNDP 2024 Nodes.zip</td></tr>
-</tbody>
-</table></div>
-
-<h3><code>Terminals.xlsx</code> <span class="tag used">used by code</span></h3>
-<div class="tablewrap"><table>
-<thead><tr><th>Sheet</th><th>Layout</th><th>Source</th></tr></thead>
-<tbody>
-<tr><td><code>Terminal_G (2030/2040/2050)</code></td><td><code>Zones | Code | Low | Advanced | High</code> (LNG send-out)</td>
-    <td>ENTSOG TYNDP 2024 Annex C1 and SoS 2024 Annex IV</td></tr>
-<tr><td><code>Terminal_H (2030/2040/2050)</code></td><td><code>Zones | Code | PCI/PMI | Advanced | Less-Advanced</code></td>
-    <td>ENTSOG TYNDP 2024 Annex C2</td></tr>
-<tr><td><code>Nodes</code></td><td>Market nodes</td><td>TYNDP 2024 Nodes.zip</td></tr>
-</tbody>
-</table></div>
-
-<h2>5. Data use</h2>
+<h2>4. Data use</h2>
 <p>All data is © ENTSO-E and ENTSOG and remains subject to their original terms of use; it is not covered by this repository's MIT licence.
 Check each download page for the current terms before redistributing any file.</p>
 

@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Data Collector-NT — Input Data Sources</title>
+<style>
+  :root {
+    --bg: #ffffff; --fg: #1d2330; --muted: #5b6475; --line: #dde2ea;
+    --card: #f6f8fb; --accent: #1f5fbf; --code: #eef1f6;
+    --ok: #1e7a46; --warn: #a15c00; --info: #4a5a78;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #12151b; --fg: #e3e7ee; --muted: #9aa3b4; --line: #2a303b;
+      --card: #191d25; --accent: #7fb0ff; --code: #222833;
+      --ok: #5fd08f; --warn: #f0b35a; --info: #a8b6d4;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg);
+         font: 15px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1180px; margin: 0 auto; padding: 32px 16px 64px; }
+  h1 { font-size: 26px; margin: 0 0 6px; }
+  h2 { font-size: 19px; margin: 40px 0 10px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+  h3 { font-size: 16px; margin: 24px 0 8px; }
+  p, li { color: var(--fg); }
+  .lead { color: var(--muted); margin: 0 0 18px; }
+  a { color: var(--accent); text-decoration: none; word-break: break-all; }
+  a:hover { text-decoration: underline; }
+  code { background: var(--code); padding: 1px 5px; border-radius: 4px; font-size: 13px;
+         font-family: ui-monospace, Consolas, "Cascadia Mono", monospace; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; margin: 12px 0; }
+  pre.tree { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px;
+             overflow-x: auto; font: 13px/1.5 ui-monospace, Consolas, monospace; margin: 12px 0; }
+  .tablewrap { overflow-x: auto; margin: 10px 0; }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; }
+  th, td { border: 1px solid var(--line); padding: 7px 9px; text-align: left; vertical-align: top; }
+  th { background: var(--card); font-weight: 600; }
+  .tag { display: inline-block; font-size: 11.5px; font-weight: 600; padding: 1px 7px; border-radius: 10px;
+         border: 1px solid currentColor; white-space: nowrap; }
+  .used { color: var(--ok); } .unused { color: var(--info); } .verify { color: var(--warn); }
+  ol li, ul li { margin: 4px 0; }
+  .small { font-size: 13px; color: var(--muted); }
+</style>
+</head>
+<body>
+<main>
+
+<h1>Input data sources</h1>
+<p class="lead">The raw ENTSO-E / ENTSOG data in <code>collector/inputs/</code> (several GB) is not distributed with the repository.
+This page lists every file the pipeline expects, where it must be placed, and where to download it.</p>
+
+<div class="card">
+  <strong>Labels used on this page</strong><br>
+  <span class="tag used">used by code</span> read by the pipeline; the file name and location must match exactly.<br>
+  <span class="tag unused">not read</span> kept for reference or as source material for a compiled file; the pipeline runs without it.<br>
+  <span class="tag verify">verify</span> the download is a ZIP whose internal folder layout was not checked, or the source is inferred.
+  Unzip it, then rename or move the files into the path shown.
+</div>
+
+<h2>1. How to rebuild the folder</h2>
+<ol>
+  <li>Download each archive or file listed in section 3.</li>
+  <li>Unzip it and place the files at the <strong>local path</strong> given. File names are read literally by the code
+      (see <code>collector/utils/config.py</code>, <code>collector/utils/helpers.py</code> and <code>collector/data/loader.py</code>).</li>
+  <li>Rebuild the three compiled workbooks (<code>Networks.xlsx</code>, <code>Storages.xlsx</code>, <code>Terminals.xlsx</code>) from the source datasets in section 4,
+      keeping the sheet names and column layout described there.</li>
+  <li>Run the app and read the console. A missing PLEXOS results file or per-node PEMMDB/hydro file is skipped with a message, so check the output for skipped zones; other missing files (prices, common data, compiled workbooks, demand profiles) stop the run.</li>
+</ol>
+
+<h2>2. Expected folder structure</h2>
+<pre class="tree">collector/inputs/
+├── CO2 emission factors in TYNDP2024 v2.xlsx
+├── MMStandardOutputFile_NT2030_Plexos_CY2009_2.5_v40.xlsx
+├── MMStandardOutputFile_NT2040_Plexos_CY2009_2.5_v40.xlsx
+├── Networks.xlsx                       (compiled, see section 4)
+├── Storages.xlsx                       (compiled, see section 4)
+├── Terminals.xlsx                      (compiled, see section 4)
+├── Common data/
+│   └── Common Data.xlsx
+├── Prices/
+│   └── 2023 06 22 TYNDP 2024 Commodity prices Final.xlsx
+├── PEMMDB2/
+│   ├── 2030/  PEMMDB_&lt;NODE&gt;_NationalTrends_2030.xlsx      (77 files)
+│   ├── 2040/  PEMMDB_&lt;NODE&gt;_NationalTrends_2040.xlsx      (77 files)
+│   └── 2050/  PEMMDB_&lt;NODE&gt;_NationalTrends_2050.xlsx      (77 files)
+├── PECD/
+│   ├── 2030/  PECD_&lt;TECH&gt;_2030_&lt;NODE&gt;_edition 2023.2.csv  (258 files)
+│   ├── 2040/  PECD_&lt;TECH&gt;_2040_&lt;NODE&gt;_edition 2023.2.csv  (308 files)
+│   └── 2050/  PECD_&lt;TECH&gt;_2050_&lt;NODE&gt;_edition 2023.2.csv  (52 files)
+├── Hydro Inflows/
+│   ├── 2030/  PEMMDB_&lt;NODE&gt;_Hydro_Inflows_2030.xlsx         (43 files)
+│   ├── 2040/  PEMMDB_&lt;NODE&gt;_Hydro_Inflows_2040.xlsx         (43 files)
+│   └── 2050/  PEMMDB_&lt;NODE&gt;_Hydro_Inflows_2050.xlsx         (43 files)
+├── Demand Profiles/
+│   ├── NT/
+│   │   ├── Electricity demand profiles/
+│   │   │   ├── 2030_National Trends.xlsx
+│   │   │   └── 2040_National Trends.xlsx
+│   │   └── H2 demand profiles/
+│   │       ├── H2 2030/NT_2030.xlsx
+│   │       └── H2 2040/NT_2040.xlsx
+│   ├── DE/{2030,2040,2050}/   (Distributed Energy profiles, not read)
+│   └── GA/{2030,2040,2050}/   (Global Ambition profiles, not read)
+└── Line data/
+    ├── ReferenceGrid_Electricity.xlsx
+    ├── ReferenceGrid_Hydrogen.xlsx
+    └── Prosumer Wheeling Charge.xlsx</pre>
+<p class="small"><code>&lt;NODE&gt;</code> is a market-node code such as <code>ES00</code>, <code>DKW1</code> or <code>ITN1</code>.
+<code>&lt;TECH&gt;</code> is one of <code>CSP_noStorage</code>, <code>CSP_withStorage_7h_dispatched</code>, <code>CSP_withStorage_7h_preDispatch</code>,
+<code>LFSolarPV</code>, <code>LFSolarPVRooftop</code>, <code>LFSolarPVUtility</code>, <code>Wind_Offshore</code> or <code>Wind_Onshore</code>.</p>
+
+<h2>3. Files and download links</h2>
+
+<h3>3.1 TYNDP 2024 Scenarios (ENTSO-E &amp; ENTSOG)</h3>
+<p class="small">Download page: <a href="https://2024.entsos-tyndp-scenarios.eu/download/">https://2024.entsos-tyndp-scenarios.eu/download/</a></p>
+<div class="tablewrap"><table>
+<thead><tr><th>Local path</th><th>Contents</th><th>Download</th><th>Status</th></tr></thead>
+<tbody>
+<tr>
+  <td><code>PEMMDB2/&lt;year&gt;/</code></td>
+  <td>Pan-European Market Modelling Database 2.5: one workbook per market node with thermal, RES, hydro, storage, DSR, battery, electrolyser and reserve data</td>
+  <td><a href="https://2024-data.entsos-tyndp-scenarios.eu/files/scenarios-inputs/PEMMDB2.zip">PEMMDB2.zip</a></td>
+  <td><span class="tag used">used by code</span> <span class="tag verify">verify</span></td>
+</tr>
+<tr>
+  <td><code>PECD/&lt;year&gt;/</code></td>
+  <td>Pan-European Climate Database: hourly capacity factors for wind, solar and CSP per node and climate year (local files are <em>edition 2023.2</em>; the download page labels the archive "PECD 3.1")</td>
+  <td><a href="https://2024-data.entsos-tyndp-scenarios.eu/files/scenarios-inputs/PECD.zip">PECD.zip</a></td>
+  <td><span class="tag used">used by code</span> <span class="tag verify">verify</span></td>
+</tr>
+<tr>
+  <td><code>Hydro Inflows/&lt;year&gt;/</code></td>
+  <td>Run-of-river, pondage, reservoir and pumped-storage inflows per node and climate year</td>
+  <td><a href="https://2024-data.entsos-tyndp-scenarios.eu/files/scenarios-inputs/Hydro-Inflows.zip">Hydro-Inflows.zip</a></td>
+  <td><span class="tag used">used by code</span> <span class="tag verify">verify</span></td>
+</tr>
+<tr>
+  <td><code>Demand Profiles/NT/Electricity demand profiles/</code><br><code>Demand Profiles/NT/H2 demand profiles/</code></td>
+  <td>Hourly National Trends electricity demand per node (2030, 2040) and hourly H₂ demand (2030, 2040)</td>
+  <td><a href="https://2024-data.entsos-tyndp-scenarios.eu/files/scenarios-inputs/Demand-Profiles.zip">Demand-Profiles.zip</a></td>
+  <td><span class="tag used">used by code</span> <span class="tag verify">verify</span></td>
+</tr>
+<tr>
+  <td><code>Demand Profiles/DE/</code>, <code>Demand Profiles/GA/</code></td>
+  <td>Distributed Energy and Global Ambition profiles: electricity (market, prosumer), CH₄ heat, H₂ heat, H₂ zone 1/2, synthetic fuels</td>
+  <td><a href="https://2024-data.entsos-tyndp-scenarios.eu/files/scenarios-inputs/Demand-Profiles.zip">Demand-Profiles.zip</a></td>
+  <td><span class="tag unused">not read</span></td>
+</tr>
+<tr>
+  <td><code>Line data/</code></td>
+  <td>Electricity and hydrogen reference grids (<code>ReferenceGrid_Electricity.xlsx</code>, <code>ReferenceGrid_Hydrogen.xlsx</code>) and <code>Prosumer Wheeling Charge.xlsx</code>; source material for <code>Networks.xlsx</code></td>
+  <td><a href="https://2024-data.entsos-tyndp-scenarios.eu/files/scenarios-inputs/Line-data.zip">Line-data.zip</a></td>
+  <td><span class="tag unused">not read</span></td>
+</tr>
+<tr>
+  <td><code>Prices/2023 06 22 TYNDP 2024 Commodity prices Final.xlsx</code></td>
+  <td>Fuel and CO₂ prices per scenario and year (Gas blend NT+, coal, lignite groups, oil, nuclear, …)</td>
+  <td><a href="https://2024-data.entsos-tyndp-scenarios.eu/files/scenarios-inputs/Prices.zip">Prices.zip</a></td>
+  <td><span class="tag used">used by code</span></td>
+</tr>
+<tr>
+  <td><code>CO2 emission factors in TYNDP2024 v2.xlsx</code></td>
+  <td>CO₂ emission factors per fuel and plant type, and the gas blend shares</td>
+  <td><a href="https://2024-data.entsos-tyndp-scenarios.eu/files/scenarios-inputs/CO2-emission-factors-in-TYNDP2024-v2.xlsx.zip">CO2-emission-factors-in-TYNDP2024-v2.xlsx.zip</a></td>
+  <td><span class="tag used">used by code</span></td>
+</tr>
+<tr>
+  <td><code>MMStandardOutputFile_NT2030_Plexos_CY2009_2.5_v40.xlsx</code></td>
+  <td>PLEXOS market-model results, NT+ 2030, climate year 2009: hourly generation, demand, implicit/explicit DSR, marginal prices, cross-border exchanges, H₂ balance</td>
+  <td><a href="https://2024-data.entsos-tyndp-scenarios.eu/files/scenarios-outputs/MMStandardOutputFile_NT2030_Plexos_CY2009_2.5_v40.xlsx.zip">MMStandardOutputFile_NT2030_…xlsx.zip</a></td>
+  <td><span class="tag used">used by code</span></td>
+</tr>
+<tr>
+  <td><code>MMStandardOutputFile_NT2040_Plexos_CY2009_2.5_v40.xlsx</code></td>
+  <td>Same as above for NT+ 2040</td>
+  <td><a href="https://2024-data.entsos-tyndp-scenarios.eu/files/scenarios-outputs/MMStandardOutputFile_NT2040_Plexos_CY2009_2.5_v40.xlsx.zip">MMStandardOutputFile_NT2040_…xlsx.zip</a></td>
+  <td><span class="tag used">used by code</span></td>
+</tr>
+<tr>
+  <td>(reference)</td>
+  <td>Description of the PLEXOS standard output file</td>
+  <td><a href="https://2024-data.entsos-tyndp-scenarios.eu/files/scenarios-outputs/MMStandardOutputFile_Readme.docx">MMStandardOutputFile_Readme.docx</a></td>
+  <td><span class="tag unused">not read</span></td>
+</tr>
+<tr>
+  <td>(reference)</td>
+  <td>List of market nodes (basis of the <code>Nodes</code> sheet in the compiled workbooks)</td>
+  <td><a href="https://2024-data.entsos-tyndp-scenarios.eu/files/scenarios-inputs/Nodes.zip">Nodes.zip</a></td>
+  <td><span class="tag unused">not read</span> <span class="tag verify">verify</span></td>
+</tr>
+</tbody>
+</table></div>
+
+<h3>3.2 ERAA 2025 (ENTSO-E)</h3>
+<p class="small">Download page: <a href="https://www.entsoe.eu/eraa/2025/modelling-data/">https://www.entsoe.eu/eraa/2025/modelling-data/</a></p>
+<div class="tablewrap"><table>
+<thead><tr><th>Local path</th><th>Contents</th><th>Download</th><th>Status</th></tr></thead>
+<tbody>
+<tr>
+  <td><code>Common data/Common Data.xlsx</code></td>
+  <td>"ENTSO-E Market Modelling Database" common data: efficiencies, fuel prices, minimum up/down times, start-up fuel and cost per thermal technology (sheet <code>Common Data</code>, rows 15–40, columns F–L), plus hydro classifications</td>
+  <td><a href="https://eepublicdownloads.blob.core.windows.net/public-cdn-container/clean-documents/sdc-documents/ERAA/ERAA_2025_CommonData.zip">ERAA_2025_CommonData.zip</a></td>
+  <td><span class="tag used">used by code</span> <span class="tag verify">verify</span></td>
+</tr>
+</tbody>
+</table></div>
+
+<h3>3.3 ENTSOG TYNDP 2024</h3>
+<p class="small">Download page: <a href="https://www.entsog.eu/tyndp#entsog-ten-year-network-development-plan-2024">https://www.entsog.eu/tyndp#entsog-ten-year-network-development-plan-2024</a>.
+These are source material for the compiled workbooks in section 4 and are not read directly.</p>
+<div class="tablewrap"><table>
+<thead><tr><th>File</th><th>Contents</th><th>Download</th></tr></thead>
+<tbody>
+<tr><td>Annex C1 – Natural Gas Infrastructure Capacities</td><td>CH₄ pipeline, storage and LNG capacities per infrastructure level</td>
+    <td><a href="https://www.entsog.eu/sites/default/files/2026-03/TYNDP%202024_Annex%20C1_Natural%20Gas%20Infrastructure%20Capacities.xlsx">TYNDP 2024_Annex C1 (xlsx)</a></td></tr>
+<tr><td>Annex C2 – Hydrogen Infrastructure Capacities</td><td>H₂ pipeline, storage and terminal capacities (PCI/PMI, Advanced, Less-Advanced)</td>
+    <td><a href="https://www.entsog.eu/sites/default/files/2026-03/TYNDP%202024_Annex%20C2_Hydrogen%20Infrastructure%20Capacities.xlsx">TYNDP 2024_Annex C2 (xlsx)</a></td></tr>
+<tr><td>Annex A – List of projects</td><td>Project list with project status</td>
+    <td><a href="https://www.entsog.eu/sites/default/files/2026-03/TYNDP%202024%20Annex%20A%20-%20List%20of%20projects_0.xlsx">TYNDP 2024 Annex A (xlsx)</a></td></tr>
+<tr><td>Annex B – Maps</td><td>Natural gas transmission, storage and LNG map; hydrogen transmission map</td>
+    <td><a href="https://www.entsog.eu/sites/default/files/2024-12/ENTSOG_TYNDP_2024_A0_NG_FULL_5005_TRA_UGS_LNG.pdf">NG map (pdf)</a><br>
+        <a href="https://www.entsog.eu/sites/default/files/2024-12/ENTSOG_TYNDP_2024_A0_HYD_FULL_5005wzoom_H2T-only.pdf">H₂ transmission map (pdf)</a></td></tr>
+<tr><td>Annex E – Analysis tables</td><td>System-assessment result tables</td>
+    <td><a href="https://www.entsog.eu/sites/default/files/2026-03/TYNDP%202024%20Annex%20E%20-%20Analysis%20tables.xlsx">TYNDP 2024 Annex E (xlsx)</a></td></tr>
+</tbody>
+</table></div>
+<p class="small">The draft-cycle versions of Annex C1/C2 (December 2024) are also listed on the ENTSOG page under different URLs.
+Use the version that matches the capacities in your <code>Networks.xlsx</code>.</p>
+
+<h3>3.4 ENTSOG Union-wide Security of Supply Simulation 2024</h3>
+<p class="small">Download page: <a href="https://www.entsog.eu/security-of-supply-simulation#union-wide-simulation-of-supply-and-infrastructure-disruption-scenarios-2024">https://www.entsog.eu/security-of-supply-simulation#…-2024</a>.
+These are source material for the compiled workbooks in section 4 and are not read directly.</p>
+<div class="tablewrap"><table>
+<thead><tr><th>File</th><th>Download</th></tr></thead>
+<tbody>
+<tr><td>Annex I – Demand</td><td><a href="https://www.entsog.eu/sites/default/files/2025-01/SoS%202024%20Annex%20I%20-%20Demand.xlsx">SoS 2024 Annex I - Demand.xlsx</a></td></tr>
+<tr><td>Annex II – National Production</td><td><a href="https://www.entsog.eu/sites/default/files/2025-01/SoS%202024%20Annex%20II%20-%20National%20production.xlsx">SoS 2024 Annex II - National production.xlsx</a></td></tr>
+<tr><td>Annex III – Storages</td><td><a href="https://www.entsog.eu/sites/default/files/2025-01/SoS%202024%20Annex%20III%20-%20Storage.xlsx">SoS 2024 Annex III - Storage.xlsx</a></td></tr>
+<tr><td>Annex IV – LNG</td><td><a href="https://www.entsog.eu/sites/default/files/2025-01/SoS%202024%20Annex%20IV%20-%20LNG.xlsx">SoS 2024 Annex IV - LNG.xlsx</a></td></tr>
+<tr><td>Annex V – Capacities</td><td><a href="https://www.entsog.eu/sites/default/files/2025-01/SoS%202024%20Annex%20V%20-%20Capacity.xlsx">SoS 2024 Annex V - Capacity.xlsx</a></td></tr>
+<tr><td>Report</td><td><a href="https://www.entsog.eu/sites/default/files/2025-01/ENTSOG%20EU-wide%20Security%20of%20Supply%20Report%202024.pdf">ENTSOG EU-wide Security of Supply Report 2024.pdf</a></td></tr>
+</tbody>
+</table></div>
+
+<h2>4. Compiled workbooks</h2>
+<p>These three workbooks are assembled by hand from the datasets above; none of them is a direct download.
+The code reads them by sheet name and column position, so a rebuilt file must keep the same layout.
+<span class="tag verify">verify</span> The source columns listed below are inferred from the workbook headers and should be confirmed.</p>
+
+<h3><code>Networks.xlsx</code> <span class="tag used">used by code</span></h3>
+<div class="tablewrap"><table>
+<thead><tr><th>Sheet</th><th>Layout</th><th>Source</th></tr></thead>
+<tbody>
+<tr><td><code>Lines_E</code></td><td><code>Lines | Start_Node | End_Node | Direction 1 | Direction 2</code> (MW)</td>
+    <td>TYNDP 2024 <code>ReferenceGrid_Electricity.xlsx</code> (Line-data.zip)</td></tr>
+<tr><td><code>Lines_G (2030/2040/2050)</code></td><td><code>Lines | Start_Node | End_Node</code>, then Direction 1/2 pairs for <code>Existing</code>, <code>Low</code>, <code>Advanced</code> (GWh/d)</td>
+    <td>ENTSOG TYNDP 2024 Annex C1 and SoS 2024 Annex V</td></tr>
+<tr><td><code>Lines_H (2030/2040/2050)</code></td><td><code>Lines | Start_Node | End_Node</code>, then Direction 1/2 pairs for <code>PCI/PMI</code>, <code>Advanced</code>, <code>Less-Advanced</code>, <code>ENTSO-E</code> (GWh/d)</td>
+    <td>ENTSOG TYNDP 2024 Annex C2; the <code>ENTSO-E</code> pair from TYNDP 2024 <code>ReferenceGrid_Hydrogen.xlsx</code></td></tr>
+<tr><td><code>Nodes</code></td><td>Market nodes with coordinates</td><td>TYNDP 2024 Nodes.zip</td></tr>
+</tbody>
+</table></div>
+
+<h3><code>Storages.xlsx</code> <span class="tag used">used by code</span></h3>
+<div class="tablewrap"><table>
+<thead><tr><th>Sheet</th><th>Layout</th><th>Source</th></tr></thead>
+<tbody>
+<tr><td><code>Storage_G (2030/2040/2050)</code></td><td><code>Zones | Code</code>, then Injection/Withdraw pairs for <code>Low</code>, <code>Advanced</code>, <code>High</code></td>
+    <td>ENTSOG TYNDP 2024 Annex C1 and SoS 2024 Annex III</td></tr>
+<tr><td><code>Storage_H (2030/2040/2050)</code></td><td><code>Zones | Code</code>, then Injection/Withdraw pairs for <code>PCI/PMI</code>, <code>Advanced</code>, <code>Less-Advanced</code></td>
+    <td>ENTSOG TYNDP 2024 Annex C2</td></tr>
+<tr><td><code>Nodes</code></td><td>Market nodes</td><td>TYNDP 2024 Nodes.zip</td></tr>
+</tbody>
+</table></div>
+
+<h3><code>Terminals.xlsx</code> <span class="tag used">used by code</span></h3>
+<div class="tablewrap"><table>
+<thead><tr><th>Sheet</th><th>Layout</th><th>Source</th></tr></thead>
+<tbody>
+<tr><td><code>Terminal_G (2030/2040/2050)</code></td><td><code>Zones | Code | Low | Advanced | High</code> (LNG send-out)</td>
+    <td>ENTSOG TYNDP 2024 Annex C1 and SoS 2024 Annex IV</td></tr>
+<tr><td><code>Terminal_H (2030/2040/2050)</code></td><td><code>Zones | Code | PCI/PMI | Advanced | Less-Advanced</code></td>
+    <td>ENTSOG TYNDP 2024 Annex C2</td></tr>
+<tr><td><code>Nodes</code></td><td>Market nodes</td><td>TYNDP 2024 Nodes.zip</td></tr>
+</tbody>
+</table></div>
+
+<h2>5. Data use</h2>
+<p>All data is © ENTSO-E and ENTSOG and remains subject to their original terms of use; it is not covered by this repository's MIT licence.
+Check each download page for the current terms before redistributing any file.</p>
+
+</main>
+</body>
+</html>

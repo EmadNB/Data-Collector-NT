@@ -413,6 +413,7 @@ def export_network_data(
     os.makedirs(output_folder, exist_ok=True)
     loss_cols = ["From", "To", "Length (km)", "Loss Fraction (%)"]
     cap_cols  = ["From", "To", "From-To Capacity (MW)", "To-From Capacity (MW)"]
+    line_cols = loss_cols + cap_cols[2:]
 
     def _to_df(key: str, columns: list[str]) -> pd.DataFrame | None:
         data = network_df.get(key)
@@ -429,35 +430,33 @@ def export_network_data(
         for carrier, sheet in [("Electricity", "Electricity Lines"),
                                 ("Gas",         "Gas Pipelines"),
                                 ("Hydrogen",    "Hydrogen Pipelines")]:
-            loss_df = _to_df(f"Loss Fraction ({carrier})",   loss_cols)
             cap_df  = _to_df(f"Line Capacity ({carrier})",   cap_cols)
+            lengths = network_df.get(f"Line Length ({carrier})")
+            if cap_df is None:
+                continue
+            lengths = np.asarray(lengths, dtype=float) if lengths is not None else np.full((len(cap_df), 2), np.nan)
+            cap_df["Length (km)"] = lengths[:, 0]
+            cap_df["Loss Fraction (%)"] = lengths[:, 1]
+            cap_df = cap_df[line_cols].copy()
             if carrier == "Hydrogen" and selected_zones:
                 rep_map = h2_main_zones(network_df, selected_zones)
                 pairs = h2_intra_country_pairs(rep_map, selected_zones)
-                if pairs and loss_df is not None:
-                    virt_loss = [
-                        {"From": rep, "To": other, "Length (km)": 0, "Loss Fraction (%)": 0}
-                        for rep, other in pairs
-                    ]
-                    loss_df = pd.concat(
-                        [loss_df, pd.DataFrame(virt_loss, columns=loss_cols)],
-                        ignore_index=True,
-                    )
-                if pairs and cap_df is not None:
+                if pairs:
                     virt_cap = [
-                        {"From": rep, "To": other,
+                        {"From": rep, "To": other, "Length (km)": 0, "Loss Fraction (%)": 0,
                          "From-To Capacity (MW)": _H2_INTRA_CAP_MW,
                          "To-From Capacity (MW)": _H2_INTRA_CAP_MW}
                         for rep, other in pairs
                     ]
                     cap_df = pd.concat(
-                        [cap_df, pd.DataFrame(virt_cap, columns=cap_cols)],
+                        [cap_df, pd.DataFrame(virt_cap, columns=line_cols)],
                         ignore_index=True,
                     )
-            if loss_df is not None:
-                loss_df.to_excel(writer, sheet_name=sheet, index=False, startrow=0, startcol=0)
-            if cap_df is not None:
-                cap_df.to_excel(writer, sheet_name=sheet, index=False, startrow=0, startcol=5)
+            sel = {str(z) for z in (selected_zones or [])}
+            is_internal = cap_df["From"].astype(str).isin(sel) & cap_df["To"].astype(str).isin(sel)
+            cap_df["Info"] = np.where(is_internal, "Internal", "External")
+            cap_df = pd.concat([cap_df[is_internal], cap_df[~is_internal]], ignore_index=True)
+            cap_df.to_excel(writer, sheet_name=sheet, index=False, startrow=0, startcol=0)
 
         # Commodity price data sheet
         cp = commodity_prices or {}

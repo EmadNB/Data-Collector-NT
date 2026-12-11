@@ -77,6 +77,20 @@ def compute_lengths_and_losses(
     return edges[["Start_Node", "End_Node", "Length_km", "Loss_fraction"]].reset_index(drop=True)
 
 
+def compute_pair_lengths_and_losses(
+    node_df: pd.DataFrame,
+    pairs_df: pd.DataFrame,
+    loss_per_100km: float = DEFAULT_LOSS_PER_100KM,
+) -> pd.DataFrame:
+    """Length and loss fraction for each Start_Node/End_Node row of ``pairs_df``, row-aligned."""
+    coords = node_df.drop_duplicates(subset=["Code"]).set_index("Code")[["Latitude", "Longitude"]]
+    start = coords.reindex(pairs_df["Start_Node"].astype(str)).to_numpy(dtype=float)
+    end = coords.reindex(pairs_df["End_Node"].astype(str)).to_numpy(dtype=float)
+    length = haversine_km(start[:, 0], start[:, 1], end[:, 0], end[:, 1])
+    loss_per_km = (loss_per_100km / 100.0) / 100.0
+    return pd.DataFrame({"Length_km": length, "Loss_fraction": length * loss_per_km})
+
+
 # Network edge filtering
 
 
@@ -259,15 +273,16 @@ def build_network_data(
         )
         result[f"Loss Fraction ({label})"] = loss_df.to_numpy()
 
-    result["Line Capacity (Electricity)"] = filter_electricity_edges(
-        edges_e_df, selected_zones
-    ).to_numpy()
-    result["Line Capacity (Gas)"] = filter_gas_edges(
-        edges_g_df, selected_zones, gas_pipe
-    ).to_numpy()
-    result["Line Capacity (Hydrogen)"] = filter_hydrogen_edges(
-        edges_h_df, selected_zones, hydrogen_pipe
-    ).to_numpy()
+    capacities = {
+        "Electricity": filter_electricity_edges(edges_e_df, selected_zones),
+        "Gas": filter_gas_edges(edges_g_df, selected_zones, gas_pipe),
+        "Hydrogen": filter_hydrogen_edges(edges_h_df, selected_zones, hydrogen_pipe),
+    }
+    for label, cap_df in capacities.items():
+        result[f"Line Capacity ({label})"] = cap_df.to_numpy()
+        result[f"Line Length ({label})"] = compute_pair_lengths_and_losses(
+            node_df, cap_df, loss_per_100km=loss_per_100km,
+        ).to_numpy()
 
     return result
 
